@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef1ec">
+  <meta name="description" content="Личный недельный планировщик, который хранит расписание только в вашем браузере.">
+  <title>Неделя — планировщик</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Планировщик — главная"><span class="brand-mark">н</span><span>тихая<span class="brand-muted"> неделя</span></span></a>
+      <div class="toolbar">
+        <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему">◐ <span>Тема</span></button>
+        <button class="icon-button" id="export-button" type="button" aria-label="Экспортировать расписание">↓ <span>Экспорт</span></button>
+        <button class="icon-button" id="import-button" type="button" aria-label="Импортировать расписание">↑ <span>Импорт</span></button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+      </div>
+    </header>
+
+    <nav class="view-tabs" aria-label="Режим планировщика">
+      <button class="view-tab active" id="weekly-tab" type="button">Еженедельный план</button>
+      <button class="view-tab" id="calendar-tab" type="button">Календарь по датам</button>
+    </nav>
+
+    <section class="heading-row" id="calendar-heading" aria-label="Выбор недели">
+      <div><p class="eyebrow">ВАШЕ ВРЕМЯ — ВАШ РИТМ</p><h1>План на неделю</h1><p class="subheading">Место для дел, отдыха и всего важного.</p></div>
+      <div class="week-controls">
+        <button class="today-button" id="today-button" type="button">Сегодня</button>
+        <button class="nav-button" id="previous-week" type="button" aria-label="Предыдущая неделя">‹</button>
+        <span id="week-label" class="week-label"></span>
+        <button class="nav-button" id="next-week" type="button" aria-label="Следующая неделя">›</button>
+      </div>
+    </section>
+
+    <section class="weekly-heading" id="weekly-heading"><p class="eyebrow">ПОВТОРЯЮЩИЙСЯ РИТМ</p><h1>Еженедельный план</h1><p class="subheading">Составь основу недели один раз — и придерживайся её.</p></section>
+    <section class="planner-card weekly-card" id="weekly-panel" aria-label="Повторяющийся план на неделю"><div id="weekly-view"></div></section>
+
+    <section class="planner-card" id="calendar-panel" aria-label="Расписание на неделю">
+      <div class="week-view" id="week-view"></div>
+      <div class="mobile-view" id="mobile-view"></div>
+    </section>
+
+    <div class="bottom-row" id="calendar-actions">
+      <div class="legend" aria-label="Категории">
+        <span><i class="dot work"></i>Работа</span><span><i class="dot study"></i>Учёба</span><span><i class="dot personal"></i>Личное</span><span><i class="dot rest"></i>Отдых</span>
+      </div>
+      <button class="add-button" id="add-button" type="button"><span>＋</span> Добавить занятие</button>
+      <button class="add-button hidden" id="add-template-button" type="button"><span>＋</span> Добавить в план</button>
+    </div>
+    <p class="privacy-note">Расписание хранится только в этом браузере. Экспортируйте копию, чтобы не потерять данные.</p>
+  </main>
+
+  <dialog id="event-dialog" class="event-dialog">
+    <form id="event-form" novalidate>
+      <div class="dialog-heading"><div><p class="eyebrow">НОВОЕ СОБЫТИЕ</p><h2 id="dialog-title">Добавить занятие</h2></div><button class="close-button" id="close-dialog" type="button" aria-label="Закрыть">×</button></div>
+      <input id="event-id" type="hidden">
+      <label for="event-title">Название</label><input id="event-title" name="title" maxlength="100" placeholder="Например, прогулка" required>
+      <div class="form-row"><div><label for="event-date">День</label><input id="event-date" name="date" type="date" required></div><div><label for="event-category">Категория</label><select id="event-category" name="category"><option value="work">Работа</option><option value="study">Учёба</option><option value="personal">Личное</option><option value="rest">Отдых</option></select></div></div>
+      <div class="form-row"><div><label for="event-start">Начало</label><input id="event-start" name="start" type="time" step="900" required></div><div><label for="event-end">Окончание</label><input id="event-end" name="end" type="time" step="900" required></div></div>
+      <label for="event-note">Заметка <span class="optional">необязательно</span></label><textarea id="event-note" name="note" maxlength="500" rows="3" placeholder="Детали, которые стоит помнить"></textarea>
+      <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+      <div class="dialog-actions"><button class="delete-button hidden" id="delete-event" type="button">Удалить</button><button class="duplicate-action hidden" id="duplicate-event" type="button">Дублировать</button><button class="save-button" type="submit">Сохранить занятие</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="template-dialog" class="event-dialog">
+    <form id="template-form" novalidate>
+      <div class="dialog-heading"><div><p class="eyebrow">ПОВТОРЯЮЩЕЕСЯ ДЕЛО</p><h2 id="template-dialog-title">Добавить в план</h2></div><button class="close-button" id="close-template" type="button" aria-label="Закрыть">×</button></div>
+      <input id="template-id" type="hidden">
+      <label for="template-title">Название</label><input id="template-title" maxlength="100" placeholder="Например, зарядка" required>
+      <div class="form-row"><div><label for="template-weekday">День недели</label><select id="template-weekday"><option value="0">Понедельник</option><option value="1">Вторник</option><option value="2">Среда</option><option value="3">Четверг</option><option value="4">Пятница</option><option value="5">Суббота</option><option value="6">Воскресенье</option></select></div><div><label for="template-category">Категория</label><select id="template-category"><option value="work">Работа</option><option value="study">Учёба</option><option value="personal">Личное</option><option value="rest">Отдых</option></select></div></div>
+      <div class="form-row"><div><label for="template-start">Начало</label><input id="template-start" type="time" step="900" required></div><div><label for="template-end">Окончание</label><input id="template-end" type="time" step="900" required></div></div>
+      <label for="template-note">Заметка <span class="optional">необязательно</span></label><textarea id="template-note" maxlength="500" rows="3" placeholder="Что поможет придерживаться плана"></textarea>
+      <p class="form-message" id="template-message" role="status" aria-live="polite"></p><div class="dialog-actions"><button class="delete-button hidden" id="delete-template" type="button">Удалить</button><button class="duplicate-action hidden" id="duplicate-template" type="button">Дублировать</button><button class="save-button" type="submit">Сохранить в план</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="duplicate-dialog" class="event-dialog small-dialog">
+    <form id="duplicate-form"><div class="dialog-heading"><div><p class="eyebrow">КОПИЯ СОБЫТИЯ</p><h2>Выберите день</h2></div><button class="close-button" id="close-duplicate" type="button" aria-label="Закрыть">×</button></div><label for="duplicate-date">Новый день</label><input id="duplicate-date" type="date" required><p class="form-message" id="duplicate-message" role="status"></p><button class="save-button" type="submit">Создать копию</button></form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
