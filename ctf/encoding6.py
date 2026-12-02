@@ -1,36 +1,7 @@
-import base64
-from urllib.parse import unquote
+a = [0x3b, 0x65, 0x21, 0xa, 0x38, 0x0, 0x36, 0x1d,
+     0xa, 0x3d, 0x61, 0x27, 0x11, 0x66, 0x27, 0xa,
+     0x21, 0x1d, 0x61, 0x3b, 0xa, 0x2d, 0x65, 0x27,
+     0xa, 0x65, 0x66, 0x62, 0x61, 0x6c, 0x34, 0x62]
 
-
-def url_encode(input_bytes: bytes) -> str:
-    return "".join(f"%{b:02x}" for b in input_bytes)
-
-
-def base64_encode(input_bytes: bytes) -> str:
-    return base64.b64encode(input_bytes).decode("utf-8")
-
-
-def check_password(password: str) -> bool:
-    url_encoded = url_encode(password.encode("utf-8"))
-    base64_encoded = base64_encode(url_encoded.encode("utf-8"))
-    expected = (
-        "JTYzJTMwJTZlJTc2JTMzJTcyJTc0JTMxJTZlJTY3JTVm"
-        "JTY2JTcyJTMwJTZkJTVmJTYyJTYxJTM1JTY1JTVmJTM2"
-        "JTM0JTVmJTM3JTM1JTM4JTM2JTM1JTYzJTYzJTMz"
-    )
-    return base64_encoded == expected
-
-
-def decode_password(expected: str) -> str:
-    url_encoded = base64.b64decode(expected).decode("utf-8")
-
-    return unquote(url_encoded)
-
-
-expected = (
-    "JTYzJTMwJTZlJTc2JTMzJTcyJTc0JTMxJTZlJTY3JTVm"
-    "JTY2JTcyJTMwJTZkJTVmJTYyJTYxJTM1JTY1JTVmJTM2"
-    "JTM0JTVmJTM3JTM1JTM4JTM2JTM1JTYzJTYzJTMz"
-)
-
-print(decode_password(expected))
+decoded_bytes = bytes([b ^ 0x55 for b in a])
+print(decoded_bytes.decode('utf-8'))
