@@ -1,5 +1,7 @@
 import base64
 
+from click.globals import push_context
+
 
 def url_encode(input_bytes: bytes) -> str:
     return "".join(f"%{b:02x}" for b in input_bytes)
