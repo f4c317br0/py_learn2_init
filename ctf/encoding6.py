@@ -1,6 +1,5 @@
 import base64
-
-from click.globals import push_context
+from urllib.parse import unquote
 
 
 def url_encode(input_bytes: bytes) -> str:
@@ -22,19 +21,12 @@ def check_password(password: str) -> bool:
     return base64_encoded == expected
 
 
-import base64
-from urllib.parse import unquote
-
-
 def decode_password(expected: str) -> str:
-    # 1. Декодируем из Base64 в строку вида "%63%30%6e..."
     url_encoded = base64.b64decode(expected).decode("utf-8")
 
-    # 2. Декодируем URL-символы обратно в обычный текст
     return unquote(url_encoded)
 
 
-# Проверка на вашей строке
 expected = (
     "JTYzJTMwJTZlJTc2JTMzJTcyJTc0JTMxJTZlJTY3JTVm"
     "JTY2JTcyJTMwJTZkJTVmJTYyJTYxJTM1JTY1JTVmJTM2"
