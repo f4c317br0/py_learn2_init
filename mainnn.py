@@ -1,10 +1,7 @@
-def generate(s, n):
-    if len(s) == n:
-        print(s)
-        return
-
-    generate(s + "0", n)
-    generate(s + "1", n)
-
-
-generate("", 3)
+n = int(input())
+res = []
+while n != 1:
+    res.append(n)
+    n = n // 2 if n % 2 == 0 else n * 3 + 1
+    print(n)
+print(f'max - {max(res)}')
