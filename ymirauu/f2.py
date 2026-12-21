@@ -1,6 +1,5 @@
 import sys
 import csv
-import os
 from PyQt6.QtWidgets import QApplication, QWidget, QVBoxLayout, QHBoxLayout, QComboBox, QPushButton, QTableWidget, \
     QTableWidgetItem, QMessageBox, QHeaderView
 from PyQt6.QtCore import Qt
@@ -18,7 +17,7 @@ class OlympResult(QWidget):
         self.init_ui()
 
     def load_data(self):
-        file_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rez.csv")
+        file_path = "rez.csv"
         try:
             with open(file_path, encoding="utf-8-sig", newline="") as file:
                 reader = csv.DictReader(file)
@@ -46,7 +45,9 @@ class OlympResult(QWidget):
         self.classes = QComboBox()
         self.classes.setObjectName("classes")
         self.classes.addItem("Все")
-        self.classes.addItems(sorted(self.classes_list))
+        self.update_classes()
+
+        self.schools.currentIndexChanged.connect(self.update_classes)
 
         self.resultButton = QPushButton("Узнать результаты")
         self.resultButton.setObjectName("resultButton")
@@ -68,6 +69,21 @@ class OlympResult(QWidget):
         main_layout.addWidget(self.tableWidget)
         self.setLayout(main_layout)
         self.apply_filters()
+
+    def update_classes(self):
+        selected_school = self.schools.currentText()
+
+        self.classes.clear()
+        self.classes.addItem("Все")
+
+        available_classes = set()
+
+        for participant in self.data:
+            if (selected_school == "Все"
+                    or participant["school"] == selected_school):
+                available_classes.add(participant["class"])
+
+        self.classes.addItems(sorted(available_classes))
 
     def apply_filters(self):
         selected_school = self.schools.currentText()
